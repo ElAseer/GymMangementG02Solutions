@@ -1,5 +1,4 @@
-﻿﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -17,7 +16,6 @@
 </head>
 <body>
     <header>
-
         <aside class="sidebar">
             <!-- BACKEND: Links  instead of .html files -->
             <a asp-controller="Home" asp-action="Index">
@@ -37,7 +35,7 @@
                 <div class="nav-group">
                     <div class="nav-label">People</div>
                     <!-- BACKEND: Member / Index  -->
-                    <a class="nav-link-r" href="#"><i class="bi bi-people"></i> Members</a>
+                    <a class="nav-link-r" asp-controller="Member" asp-action="Index"><i class="bi bi-people"></i> Members</a>
                     <!-- BACKEND: Trainer / Index  -->
                     <a class="nav-link-r" href="#"><i class="bi bi-person-badge"></i> Trainers</a>
                 </div>
@@ -46,9 +44,9 @@
                     <!-- BACKEND: Plan / Index -->
                     <a class="nav-link-r" asp-controller="Plan" asp-action="Index"><i class="bi bi-tags"></i> Plans</a>
                     <!-- BACKEND: Membership / Index  -->
-                    <a class="nav-link-r" href="#"><i class="bi bi-card-checklist"></i> Memberships</a>
+                    <a class="nav-link-r" asp-controller="Membership" asp-action="Index"><i class="bi bi-card-checklist"></i> Memberships</a>
                     <!-- BACKEND: Session / Index -->
-                    <a class="nav-link-r" href="#"><i class="bi bi-calendar-week"></i> Sessions</a>
+                    <a class="nav-link-r" asp-controller="Session" asp-action="Index"><i class="bi bi-calendar-week"></i> Sessions</a>
                 </div>
             </nav>
 
@@ -58,8 +56,8 @@
             </div>
         </aside>
         <div class="scrim" data-nav-toggle></div>
-
     </header>
+
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
@@ -75,7 +73,7 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+    @await RenderSectionAsync("JsValidation", required: false)
     <script src="~/assets/js/site.js"></script>
 </body>
 </html>
