@@ -20,7 +20,7 @@ namespace GymMangementG01
             builder.Services.AddControllersWithViews();
             builder.Services.AddDbContext<GymDbContext>(options =>
             {
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));  
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
             });
 
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
@@ -28,14 +28,22 @@ namespace GymMangementG01
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<IMemberService, MemberService>();
-            builder.Services.AddAutoMapper(opt =>
+            builder.Services.AddScoped(typeof(IGenaricRepository<>), typeof(GenaricRepository<>));
+        
+            builder.Services.AddScoped<IMemberShipService , MemberShipService>();
+
+
+            //Default life time --> transient
+            builder.Services.AddAutoMapper(mapper =>
             {
-                opt.AddProfile(new MappingProfile());
+                mapper.AddProfile(new MappingProfile());
             });
+        //builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile).Assembly);
+        //builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile).Assembly, serviceLifetime: ServiceLifetime.Scoped);
+        //builder.Services.AddAutoMapper(mapper => mapper.AddProfiles(new[] { new MappingProfile() }));
 
 
-
-            var app = builder.Build();
+        var app = builder.Build();
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
@@ -45,7 +53,7 @@ namespace GymMangementG01
                 app.UseHsts();
             }
 
-            app.UseHttpsRedirection();
+    app.UseHttpsRedirection();
             app.UseRouting();
 
             app.UseAuthorization();
@@ -56,7 +64,7 @@ namespace GymMangementG01
                 pattern: "{controller=Home}/{action=Index}/{id?}")
                 .WithStaticAssets();
 
-            app.Run();
+    app.Run();
         }
     }
 }

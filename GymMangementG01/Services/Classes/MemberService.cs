@@ -1,7 +1,12 @@
 ﻿using AutoMapper;
+using AutoMapper.Execution;
 using GymMangement.Repositoires.Interfaces;
 using GymMangement.Services.Interfaces;
 using GymMangement.ViewModels.Members;
+using GymMangementG01.Entities;
+using GymMangementG01.Repositoires.Interfaces;
+//using Microsoft.EntityFrameworkCore.Metadata.Internal;
+
 
 namespace GymMangement.Services.Classes
 {
@@ -9,17 +14,48 @@ namespace GymMangement.Services.Classes
     {
         private readonly IMemberRepository _memberRepository;
         private readonly IMapper _mapper;
+        private readonly IMemberShipRepository _memberShipRepository;
 
-        public MemberService(IMemberRepository memberRepository, IMapper mapper)
+        public MemberService(IMemberRepository memberRepository, IMapper mapper ,IMemberShipRepository memberShipRepository)
         {
             _memberRepository = memberRepository;
             _mapper = mapper;
+            _memberShipRepository = memberShipRepository;
+        }
+
+        public async Task<bool> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default)
+        {
+            var IsOldEnough = model.DateOfBirth <= DateOnly.FromDateTime(DateTime.Now).AddYears(-16);
+
+            if (!IsOldEnough)
+                return false;
+
+            if (await _memberRepository.AnyAsync(m => m.Email == model.Email, ct))
+                return false;
+
+            if (await _memberRepository.AnyAsync(m => m.Phone == model.Phone, ct))
+                return false;
+
+            var member = _mapper.Map<GymMangementG01.Entities.Member>(model);
+
+            var result = await _memberRepository.AddAsync(member, ct) > 0;
+
+            return result;
         }
 
         public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct = default)
         {
             var members = await _memberRepository.GetAllAsync(ct);
-            
+
+            //var membersViewModel = members.Select(m => new MemberViewModel
+            //{
+            //    Id = m.Id,
+            //    Name = m.Name,
+            //    Email = m.Email,
+            //    Phone = m.Phone,
+            //    Gender = m.Gender.ToString()
+            //});
+
             var ViewModel = _mapper.Map<IEnumerable<MemberViewModel>>(members);
 
             return ViewModel;
@@ -43,6 +79,51 @@ namespace GymMangement.Services.Classes
                 viewModel.MembershipStatus = membership.Status;
 
             return viewModel;
+        }
+
+
+
+
+        public async Task<UpdateMemberViewModel?> GetMemberToUpdateAsync(int memberId, CancellationToken ct = default)
+        {
+           var member = await _memberRepository.FirstOrDefaultAsync(m=>m.Id == memberId , ct : ct);
+
+            return member is null ? null : _mapper.Map<UpdateMemberViewModel>(member);
+        }
+
+      
+
+        public async Task<bool> UpdateMemberDetailsAsync(int id, UpdateMemberViewModel model, CancellationToken ct = default)
+        {
+            var member = await _memberRepository.FirstOrDefaultAsync(m => m.Id == id,tracking : true, ct: ct);
+
+            if(member is null) return false;
+
+            if (await _memberRepository.AnyAsync(m => m.Email == model.Email && m.Id !=id, ct))
+                return false;
+
+            if (await _memberRepository.AnyAsync(m => m.Phone == model.Phone && m.Id != id, ct))
+                return false;
+          
+            _mapper.Map(model, member);
+
+            return await _memberRepository.UpdateAsync(ct) > 0;
+        }
+
+
+        public async Task<bool> RemoveMemberAsync(int memberId, CancellationToken ct = default)
+        {
+            var member = await _memberRepository.FirstOrDefaultAsync(m => m.Id == memberId, tracking: true, ct: ct);
+
+            if(member is null) return false;
+
+            var now = DateTime.Now;
+
+            if (await _memberShipRepository.AnyAsync(mp => mp.Id == memberId && mp.EndDate > now, ct))
+                return false;
+
+            return await _memberRepository.DeleteAsync(member , ct) > 0;
+
         }
     }
 }

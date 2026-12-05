@@ -6,26 +6,17 @@ using System.Linq.Expressions;
 
 namespace GymMangement.Repositoires.Classes
 {
-    public class MemberRepository :IMemberRepository
+    public class MemberRepository :GenaricRepository<Member> , IMemberRepository
     {
         private readonly GymDbContext _dbContext;
 
-        public MemberRepository(GymDbContext dbContext)
+        public MemberRepository(GymDbContext dbContext):base(dbContext)
         {
-            _dbContext = dbContext; 
+            _dbContext = dbContext;
         }
 
-        public async Task<Member?> FirstOrDefaultAsync(Expression<Func<Member, bool>> predicate, bool tracking = false, CancellationToken ct = default)
-        {
-            IQueryable<Member> query = tracking ? _dbContext.Members : _dbContext.Members.AsNoTracking();
+      
 
-            return await query.FirstOrDefaultAsync(predicate, ct);
-        }
-
-        public async Task<IEnumerable<Member>> GetAllAsync(CancellationToken ct = default)
-        {
-           return await _dbContext.Members.AsNoTracking().ToArrayAsync();
-        }
 
         public async Task<Member?> GetMemberWithCurrentOrUpcomingMembershipAsync(int memberId, DateTime now, CancellationToken ct = default)
         {
@@ -37,7 +28,21 @@ namespace GymMangement.Repositoires.Classes
                                            .ThenInclude(mp => mp.Plan)
                                            .FirstOrDefaultAsync(m => m.Id == memberId, ct);
 
-           
+             /* 
+               Complete flow :
+               1] Find the member by id
+               2] Load their subscriptions [Memberships] where enddate>
+               3] Sort subscriptions based on startDate
+               4] Take only one subscription
+               5] Load its related plan
+               6] Retrun member
+             */
+
+
         }
+
+       
+
+     
     }
 }

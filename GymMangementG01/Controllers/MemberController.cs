@@ -1,5 +1,6 @@
 ﻿using GymMangement.Services.Classes;
 using GymMangement.Services.Interfaces;
+using GymMangement.ViewModels.Members;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymMangement.Controllers
@@ -30,5 +31,110 @@ namespace GymMangement.Controllers
 
             return View(member);
         }
+
+        #region Create 
+
+
+
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(CreateMemberViewModel model, CancellationToken ct)
+        {
+
+
+            if (!ModelState.IsValid) return View(model);
+            var result = await _memberService.CreateMemberAsync(model, ct);
+
+            if (!result)
+            {
+                ModelState.AddModelError(string.Empty, "A member with this email or phone number exists or is not old Enough");
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] = "Member Created Successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        #endregion
+
+        #region Update
+
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id, CancellationToken ct)
+        {
+            var member = await _memberService.GetMemberToUpdateAsync(id, ct);
+
+            if (member is null)
+            {
+                TempData["ErrorMessage"] = "Member not found";
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(member);
+        }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, UpdateMemberViewModel model, CancellationToken ct)
+        {
+            if (!ModelState.IsValid) return View(model);
+            //Edit
+            var result = await _memberService.UpdateMemberDetailsAsync(id, model, ct);
+
+            if (!result)
+            {
+                ModelState.AddModelError(string.Empty, "No Changes were saved ");
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] = "Member Created Successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+
+        #endregion
+
+        #region Delete
+
+
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id, CancellationToken ct)
+        {
+            var member = await _memberService.GetMemberDetailsAsync(id, ct);
+
+            if (member is null)
+            {
+                TempData["ErrorMassage"] = "Member Not Found ";
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(member);
+
+        }
+
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
+        {
+            var result = await _memberService.RemoveMemberAsync(id, ct);
+            if (result)
+                TempData["SuccessMessage"] = "Member Deleted Successfully.";
+            else
+                TempData["ErrorMessage"] = "Member Can not be deleted.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        #endregion
     }
 }
