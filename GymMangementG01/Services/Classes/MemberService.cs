@@ -15,14 +15,16 @@ namespace GymMangement.Services.Classes
         private readonly IMemberRepository _memberRepository;
         private readonly IMapper _mapper;
         private readonly IMemberShipRepository _memberShipRepository;
+        private readonly IAttachmentService _attachmentService;
 
-        public MemberService(IMemberRepository memberRepository, IMapper mapper ,IMemberShipRepository memberShipRepository)
+        public MemberService(IMemberRepository memberRepository, IMapper mapper, IMemberShipRepository memberShipRepository, IAttachmentService attachmentService)
         {
             _memberRepository = memberRepository;
             _mapper = mapper;
             _memberShipRepository = memberShipRepository;
+            _attachmentService = attachmentService;
         }
-
+        private const string PhotosFolder = "MembersPictures";
         public async Task<bool> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default)
         {
             var IsOldEnough = model.DateOfBirth <= DateOnly.FromDateTime(DateTime.Now).AddYears(-16);
@@ -35,8 +37,16 @@ namespace GymMangement.Services.Classes
 
             if (await _memberRepository.AnyAsync(m => m.Phone == model.Phone, ct))
                 return false;
+            await using var photoStream = model.PhotoFile.OpenReadStream();
+
+            var photo = await _attachmentService.UploadAsync(photoStream, model.PhotoFile.FileName, PhotosFolder, ct);
+
+            if (string.IsNullOrEmpty(photo))
+                return false;
+
 
             var member = _mapper.Map<GymMangementG01.Entities.Member>(model);
+            member.Photo = photo;
 
             var result = await _memberRepository.AddAsync(member, ct) > 0;
 
@@ -60,7 +70,7 @@ namespace GymMangement.Services.Classes
 
             return ViewModel;
 
-           
+
         }
 
         public async Task<MemberDetailsViewModel?> GetMemberDetailsAsync(int memberId, CancellationToken ct = default)
@@ -86,25 +96,25 @@ namespace GymMangement.Services.Classes
 
         public async Task<UpdateMemberViewModel?> GetMemberToUpdateAsync(int memberId, CancellationToken ct = default)
         {
-           var member = await _memberRepository.FirstOrDefaultAsync(m=>m.Id == memberId , ct : ct);
+            var member = await _memberRepository.FirstOrDefaultAsync(m => m.Id == memberId, ct: ct);
 
             return member is null ? null : _mapper.Map<UpdateMemberViewModel>(member);
         }
 
-      
+
 
         public async Task<bool> UpdateMemberDetailsAsync(int id, UpdateMemberViewModel model, CancellationToken ct = default)
         {
-            var member = await _memberRepository.FirstOrDefaultAsync(m => m.Id == id,tracking : true, ct: ct);
+            var member = await _memberRepository.FirstOrDefaultAsync(m => m.Id == id, tracking: true, ct: ct);
 
-            if(member is null) return false;
+            if (member is null) return false;
 
-            if (await _memberRepository.AnyAsync(m => m.Email == model.Email && m.Id !=id, ct))
+            if (await _memberRepository.AnyAsync(m => m.Email == model.Email && m.Id != id, ct))
                 return false;
 
             if (await _memberRepository.AnyAsync(m => m.Phone == model.Phone && m.Id != id, ct))
                 return false;
-          
+
             _mapper.Map(model, member);
 
             return await _memberRepository.UpdateAsync(ct) > 0;
@@ -115,15 +125,26 @@ namespace GymMangement.Services.Classes
         {
             var member = await _memberRepository.FirstOrDefaultAsync(m => m.Id == memberId, tracking: true, ct: ct);
 
-            if(member is null) return false;
+            if (member is null) return false;
 
             var now = DateTime.Now;
 
             if (await _memberShipRepository.AnyAsync(mp => mp.Id == memberId && mp.EndDate > now, ct))
                 return false;
 
-            return await _memberRepository.DeleteAsync(member , ct) > 0;
+            var result = await _memberRepository.DeleteAsync(member, ct) > 0;
 
+            if (result && member.Photo is not null)
+            {
+                _attachmentService.Delete(member.Photo, PhotosFolder);
+            }
+            return result;
+
+        }
+
+        public Task<string?> GetMemberPhotoAsync(int memberId, CancellationToken ct = default)
+        {
+           return _memberRepository.GetPhotoAsync(memberId , ct);
         }
     }
 }

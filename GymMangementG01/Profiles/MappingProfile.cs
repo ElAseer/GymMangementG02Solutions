@@ -2,9 +2,12 @@
 //using AutoMapper.Execution;
 using GymMangement.ViewModels.Members;
 using GymMangement.ViewModels.MemberShips;
+using GymMangement.ViewModels.Trainers;
+
 
 //using GymMangementG01.Entities.Enums;
 using GymMangementG01.Entities;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace GymMangement.Profiles
 {
@@ -14,6 +17,7 @@ namespace GymMangement.Profiles
         {
             Mapmember();
             MemberShip();
+            Trainer();
         }
 
         //Automapper maps properties with matching names automatically
@@ -70,8 +74,55 @@ namespace GymMangement.Profiles
         private void MemberShip()
         {
             CreateMap<MemberShip, MemberShipViewModel>()
-                .ForMember(dist => dist.MemberName, opt => opt.MapFrom(src => src.Member.Name))
-                .ForMember(dist => dist.PlanName, opt => opt.MapFrom(src => src.Plan.Name));
+                .ForMember(dest => dest.MemberName, opt => opt.MapFrom(src => src.Member.Name))
+                .ForMember(dest => dest.PlanName, opt => opt.MapFrom(src => src.Plan.Name));
+
+
+
+
+            CreateMap<Member, MemberSelectListViewModel>();
+            CreateMap<Plan, PlanSelectListViewModel>();
+
+        }
+
+        private void Trainer()
+        {
+            CreateMap<Trainer, TrainerListViewModel>()
+                .ForMember(dest => dest.FullAddress, opt => opt.MapFrom(src => $"{src.Address.BuildingNumber} - {src.Address.Street} - {src.Address.City}"));
+
+            CreateMap<Trainer, TrainerDetailsViewModel>()
+                .ForMember(dest => dest.FullAddress, opt => opt.MapFrom(src => $"{src.Address.BuildingNumber} - {src.Address.Street} - {src.Address.City}"))
+                .ForMember(dest => dest.HireDate, opt => opt.MapFrom(src => src.HireDate.ToString("d MMM yyyy")));
+
+
+
+            CreateMap<CreateTrainerViewModel, Trainer>()
+                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new Address
+                {
+                    BuildingNumber = src.BuildingNumber,
+                    Street = src.Street,
+                    City = src.City,
+                }))
+                .ForMember(dest => dest.HireDate, opt => opt.Ignore());
+
+
+
+            CreateMap<EditTrainerViewModel, Trainer>()
+               .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new Address
+               {
+                   BuildingNumber = src.BuildingNumber,
+                   Street = src.Street,
+                   City = src.City
+               }))
+               
+               .ForMember(dest => dest.Name, opt => opt.Ignore())
+               .ForMember(dest => dest.DateOfBirth, opt => opt.Ignore());
+
+            CreateMap<Trainer, EditTrainerViewModel>()
+                  .ForMember(dest => dest.BuildingNumber, opt => opt.MapFrom(src => src.Address.BuildingNumber))
+                  .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address.Street))
+                  .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.Address.City))
+                  .ForMember(dest => dest.Name, opt => opt.Ignore());
 
         }
     }

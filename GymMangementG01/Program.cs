@@ -1,3 +1,4 @@
+using GymMangement;
 using GymMangement.Profiles;
 using GymMangement.Repositoires.Classes;
 using GymMangement.Repositoires.Interfaces;
@@ -12,7 +13,7 @@ namespace GymMangementG01
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -29,8 +30,12 @@ namespace GymMangementG01
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<IMemberService, MemberService>();
             builder.Services.AddScoped(typeof(IGenaricRepository<>), typeof(GenaricRepository<>));
-        
-            builder.Services.AddScoped<IMemberShipService , MemberShipService>();
+            builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+            builder.Services.AddScoped<IMemberShipService, MemberShipService>();
+            builder.Services.AddScoped<ITrainerService, TrainerService>();
+            builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+
+          
 
 
             //Default life time --> transient
@@ -38,12 +43,14 @@ namespace GymMangementG01
             {
                 mapper.AddProfile(new MappingProfile());
             });
-        //builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile).Assembly);
-        //builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile).Assembly, serviceLifetime: ServiceLifetime.Scoped);
-        //builder.Services.AddAutoMapper(mapper => mapper.AddProfiles(new[] { new MappingProfile() }));
+            //builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile).Assembly);
+            //builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile).Assembly, serviceLifetime: ServiceLifetime.Scoped);
+            //builder.Services.AddAutoMapper(mapper => mapper.AddProfiles(new[] { new MappingProfile() }));
 
 
-        var app = builder.Build();
+            var app = builder.Build();
+
+            await app.MigrateAndSeedAsync();
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
@@ -53,7 +60,7 @@ namespace GymMangementG01
                 app.UseHsts();
             }
 
-    app.UseHttpsRedirection();
+            app.UseHttpsRedirection();
             app.UseRouting();
 
             app.UseAuthorization();
@@ -64,7 +71,7 @@ namespace GymMangementG01
                 pattern: "{controller=Home}/{action=Index}/{id?}")
                 .WithStaticAssets();
 
-    app.Run();
+            app.Run();
         }
     }
 }

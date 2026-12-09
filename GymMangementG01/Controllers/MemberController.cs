@@ -8,10 +8,12 @@ namespace GymMangement.Controllers
     public class MemberController : Controller
     {
         private readonly IMemberService _memberService;
+        private readonly IAttachmentService _attachmentService;
 
-        public MemberController(IMemberService memberSerivce)
+        public MemberController(IMemberService memberSerivce ,IAttachmentService attachmentService)
         {
             _memberService = memberSerivce;
+            _attachmentService = attachmentService;
         }
         public async Task<IActionResult> Index(CancellationToken ct)
         {
@@ -136,5 +138,20 @@ namespace GymMangement.Controllers
         }
 
         #endregion
+
+        [HttpGet,]
+        public async Task<IActionResult> Picture(int id, CancellationToken ct)
+        {
+            var photo = await _memberService.GetMemberPhotoAsync(id, ct);
+
+            if (string.IsNullOrEmpty(photo)) return NotFound();
+
+            var file = _attachmentService.GetFile(photo , "MembersPictures");
+
+            if(file is  null) return NotFound();
+
+            return File(file.Value.Stream,file.Value.ContentType);
+        }
+
     }
 }

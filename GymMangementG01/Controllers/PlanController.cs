@@ -23,7 +23,7 @@ namespace GymMangementG01.Controllers
         }
         public async Task<IActionResult> Index()
         {
-            //  var Plans = await dbContext.Plans.ToListAsync();  ❌
+           
             var PlanViewModel = await _planService.GetAllPlansAsync();
 
             return View(PlanViewModel);

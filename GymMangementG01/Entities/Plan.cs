@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace GymMangementG01.Entities
 {
@@ -7,6 +8,7 @@ namespace GymMangementG01.Entities
         public string Name { get; set; } = default!;
         public string Description { get; set; } = default!;
         public int DurationDays { get; set; }
+        [Column(TypeName = "decimal(18,2)")]
         public decimal Price { get; set; }
         public bool IsActive { get; set; }
 

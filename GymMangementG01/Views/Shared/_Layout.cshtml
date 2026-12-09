@@ -37,7 +37,7 @@
                     <!-- BACKEND: Member / Index  -->
                     <a class="nav-link-r" asp-controller="Member" asp-action="Index"><i class="bi bi-people"></i> Members</a>
                     <!-- BACKEND: Trainer / Index  -->
-                    <a class="nav-link-r" href="#"><i class="bi bi-person-badge"></i> Trainers</a>
+                    <a class="nav-link-r" asp-controller="Trainer" asp-action="Index"><i class="bi bi-person-badge"></i> Trainers</a>
                 </div>
                 <div class="nav-group">
                     <div class="nav-label">Gym</div>
@@ -63,11 +63,11 @@
         </main>
     </div>
 
-    <footer class="border-top footer text-muted" style="margin-left: 259px;">
+    @* <footer class="border-top footer text-muted" style="margin-left: 259px;" margin-top: auto; width: calc(100% - 259px);">
         <div class="container">
             &copy; 2026 - GymMangementG01 - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
-    </footer>
+    </footer> *@
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
