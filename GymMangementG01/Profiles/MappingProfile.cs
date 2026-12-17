@@ -2,12 +2,14 @@
 //using AutoMapper.Execution;
 using GymMangement.ViewModels.Members;
 using GymMangement.ViewModels.MemberShips;
+using GymMangement.ViewModels.Session;
 using GymMangement.ViewModels.Trainers;
 
 
 //using GymMangementG01.Entities.Enums;
 using GymMangementG01.Entities;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using System.Net.NetworkInformation;
 
 namespace GymMangement.Profiles
 {
@@ -18,6 +20,7 @@ namespace GymMangement.Profiles
             Mapmember();
             MemberShip();
             Trainer();
+            Session();
         }
 
         //Automapper maps properties with matching names automatically
@@ -51,13 +54,13 @@ namespace GymMangement.Profiles
                     Street = src.Street
                 }));
 
-
+            //Get
             CreateMap<Member, UpdateMemberViewModel>()
                .ForMember(dest => dest.BuildingNumber, opt => opt.MapFrom(src => src.Address.BuildingNumber))
                .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.Address.City))
                .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address.Street));
 
-
+          // Post
             CreateMap<UpdateMemberViewModel, Member>()
                 .ForMember(dest => dest.Name, opt => opt.Ignore())
                 .AfterMap((src, dest) =>
@@ -68,6 +71,8 @@ namespace GymMangement.Profiles
                     dest.Address.Street = src.Street;
                     dest.UpdatedAt = DateTime.Now;
                 });
+
+
         }
 
 
@@ -106,7 +111,7 @@ namespace GymMangement.Profiles
                 .ForMember(dest => dest.HireDate, opt => opt.Ignore());
 
 
-
+            //Post
             CreateMap<EditTrainerViewModel, Trainer>()
                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new Address
                {
@@ -114,16 +119,41 @@ namespace GymMangement.Profiles
                    Street = src.Street,
                    City = src.City
                }))
-               
+
                .ForMember(dest => dest.Name, opt => opt.Ignore())
                .ForMember(dest => dest.DateOfBirth, opt => opt.Ignore());
-
+            // Get
             CreateMap<Trainer, EditTrainerViewModel>()
                   .ForMember(dest => dest.BuildingNumber, opt => opt.MapFrom(src => src.Address.BuildingNumber))
                   .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address.Street))
                   .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.Address.City))
                   .ForMember(dest => dest.Name, opt => opt.Ignore());
 
+        }
+
+
+        private void Session()
+        {
+            CreateMap<Session, SessionListViewModel>()
+               
+                .ForMember(dest => dest.TrainerName,opt=>opt.MapFrom(ser=>ser.Trainer.Name))
+                .ForMember(dest => dest.Status, opt => opt.Ignore());
+
+            CreateMap<CreateSessionViewModel, Session>()
+            .ForMember(dest => dest.Trainer, opt => opt.Ignore());
+
+
+
+            CreateMap<Session, SessionDetailsViewModel>()
+                .ForMember(dest => dest.TrainerName ,opt=>opt.MapFrom(ser=>ser.Trainer.Name))
+                .ForMember(dest=>dest.Status, opt => opt.Ignore());
+
+            //Get
+            CreateMap<Session, EditSessionViewModel>();
+
+            //Post
+            CreateMap<EditSessionViewModel, Session>()
+             .ForMember(dest => dest.Trainer, opt => opt.Ignore());
         }
     }
 }

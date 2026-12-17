@@ -1,10 +1,12 @@
 ﻿using GymMangement.Services.Classes;
 using GymMangement.Services.Interfaces;
 using GymMangement.ViewModels.Members;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymMangement.Controllers
 {
+    [Authorize]
     public class MemberController : Controller
     {
         private readonly IMemberService _memberService;
@@ -108,7 +110,7 @@ namespace GymMangement.Controllers
         #region Delete
 
 
-
+        [Authorize(Roles ="SuperAdmin")]
         [HttpGet]
         public async Task<IActionResult> Delete(int id, CancellationToken ct)
         {

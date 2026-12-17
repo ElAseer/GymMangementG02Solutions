@@ -55,6 +55,25 @@
                 <span>Route Academy</span>
             </div>
         </aside>
+       
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div style="margin-left: 259px; display: flex; justify-content: flex-end; padding: 12px 24px;">
+                <div class="user-chip">
+                    <span class="avatar-txt">@(User.Identity.Name![..1].ToUpper())</span>
+                    <span class="who">
+                        <b>@User.Identity.Name</b>
+                        <small>@(User.IsInRole("SuperAdmin") ? "Super admin" : "Admin")</small>
+                    </span>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="icon-btn danger" title="Logout" aria-label="Logout">
+                            <i class="bi bi-box-arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
         <div class="scrim" data-nav-toggle></div>
     </header>
     <div class="container">

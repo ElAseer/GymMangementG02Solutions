@@ -4,16 +4,16 @@ using GymMangementG01.Contexts;
 using GymMangementG01.Entities;
 using GymMangementG01.Repositoires.Classes;
 using GymMangementG01.Repositoires.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymMangementG01.Controllers
 {
+    [Authorize]
     public class PlanController : Controller
-    {
-        // private GymDbContext dbContext = new GymDbContext();  ❌
-        // private IPlanRepository planRepository = new PlanRepository(); 
+    { 
         private IPlanService _planService;
        
 

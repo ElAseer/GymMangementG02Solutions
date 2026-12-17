@@ -1,4 +1,5 @@
 using GymMangement;
+using GymMangement.Entities.Identity;
 using GymMangement.Profiles;
 using GymMangement.Repositoires.Classes;
 using GymMangement.Repositoires.Interfaces;
@@ -7,6 +8,7 @@ using GymMangement.Services.Interfaces;
 using GymMangementG01.Contexts;
 using GymMangementG01.Repositoires.Classes;
 using GymMangementG01.Repositoires.Interfaces;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymMangementG01
@@ -34,8 +36,27 @@ namespace GymMangementG01
             builder.Services.AddScoped<IMemberShipService, MemberShipService>();
             builder.Services.AddScoped<ITrainerService, TrainerService>();
             builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+            builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+            builder.Services.AddScoped<ISessionService, SessionService>();
+            builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 
-          
+            #region Identity
+            //Register User Manager || Role Manager || SignIn
+            builder.Services.AddIdentity<ApplicationUser ,IdentityRole>(Options=>
+            {
+                Options.User.RequireUniqueEmail = true;
+                Options.Password.RequiredLength = 6;
+                Options.Lockout.MaxFailedAccessAttempts = 5;
+                Options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+
+            }).AddEntityFrameworkStores<GymDbContext>().AddDefaultTokenProviders();
+            #endregion
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/Account/Login";
+                options.AccessDeniedPath = "/Account/AccessDenied";
+            });
+
 
 
             //Default life time --> transient
@@ -63,7 +84,8 @@ namespace GymMangementG01
             app.UseHttpsRedirection();
             app.UseRouting();
 
-            app.UseAuthorization();
+           app.UseAuthentication(); // who ? token
+            app.UseAuthorization();// What ? Authorized
 
             app.MapStaticAssets();   //Default Read from wwwroot
             app.MapControllerRoute(

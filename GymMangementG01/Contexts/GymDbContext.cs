@@ -1,10 +1,12 @@
-﻿using GymMangementG01.Entities;
+﻿using GymMangement.Entities.Identity;
+using GymMangementG01.Entities;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 
 namespace GymMangementG01.Contexts
 {
-    public class GymDbContext : DbContext
+    public class GymDbContext : IdentityDbContext<ApplicationUser>
     {
 
         public GymDbContext(DbContextOptions options):base(options)
@@ -18,6 +20,7 @@ namespace GymMangementG01.Contexts
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder);
            modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
         }
 

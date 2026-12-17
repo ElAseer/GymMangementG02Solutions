@@ -1,11 +1,14 @@
 ﻿using GymMangement.Services.Interfaces;
 using GymMangement.ViewModels.Trainers;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymMangement.Controllers
 {
+    [Authorize]
     public class TrainerController : Controller
     {
+      
         private readonly ITrainerService _trainerService;
 
         public TrainerController(ITrainerService trainerService)
