@@ -1,5 +1,6 @@
 using GymMangement;
 using GymMangement.Entities.Identity;
+using GymMangement.MailHelpers;
 using GymMangement.Profiles;
 using GymMangement.Repositoires.Classes;
 using GymMangement.Repositoires.Interfaces;
@@ -26,19 +27,35 @@ namespace GymMangementG01
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
             });
 
+
+            #region Repository
+
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IMemberShipRepository, MemberShipRepository>();
-            builder.Services.AddScoped<IPlanService, PlanService>();
+           
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
-            builder.Services.AddScoped<IMemberService, MemberService>();
+           
             builder.Services.AddScoped(typeof(IGenaricRepository<>), typeof(GenaricRepository<>));
-            builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+           
             builder.Services.AddScoped<IMemberShipService, MemberShipService>();
-            builder.Services.AddScoped<ITrainerService, TrainerService>();
+           
             builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
             builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+           
+           
+            #endregion
+
+            #region Service
+            builder.Services.AddScoped<IPlanService, PlanService>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
+            builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+            builder.Services.AddScoped<ITrainerService, TrainerService>();
             builder.Services.AddScoped<ISessionService, SessionService>();
             builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+            builder.Services.AddScoped<IMailService, MailService>();
+
+
+            #endregion
 
             #region Identity
             //Register User Manager || Role Manager || SignIn
@@ -49,8 +66,17 @@ namespace GymMangementG01
                 Options.Lockout.MaxFailedAccessAttempts = 5;
                 Options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
 
-            }).AddEntityFrameworkStores<GymDbContext>().AddDefaultTokenProviders();
+            }).AddEntityFrameworkStores<GymDbContext>()
+              .AddDefaultTokenProviders();
+            builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+            {
+                options.TokenLifespan = TimeSpan.FromHours(2);
+            });
             #endregion
+
+            // IOption
+            builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
+
             builder.Services.ConfigureApplicationCookie(options =>
             {
                 options.LoginPath = "/Account/Login";
